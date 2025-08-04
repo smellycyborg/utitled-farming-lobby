@@ -23,7 +23,7 @@ local function _checkInstance(instance)
     return isModel
 end
 
-function animation.new(id: number, isUrl: boolean, fadeTime: number, weight:number, speed: number)
+function animation.new(id: number | string, isUrl: boolean, fadeTime: number, weight:number, speed: number)
 	assert(id, "Attempt to index nil with id.")
 
 	local self = {}
@@ -32,7 +32,7 @@ function animation.new(id: number, isUrl: boolean, fadeTime: number, weight:numb
 	self.stopped = Signal.new()
 
 	private.animation = Instance.new("Animation")
-	private.animation.AnimationId = not isUrl and "http://www.roblox.com/asset/?id=" .. id or id
+	private.animation.AnimationId = id -- not isUrl and "http://www.roblox.com/asset/?id=" .. id or 
 	
 	private.fadeTime = fadeTime
 	private.weight = weight
@@ -68,11 +68,20 @@ function animationPrototype:setTrack(player, priority)
 		self.stopped:Fire()
 	end
 
-	local track = animator:LoadAnimation(private.animation)
-	track.Priority = priority
-	track.Stopped:Connect(trackEnded)
+	local success, track = pcall(function()
+		return animator:LoadAnimation(private.animation)
+	end)
 
-	private.track = track
+	if success then
+		track.Priority = priority
+		track.Stopped:Connect(trackEnded)
+
+		private.track = track
+	else
+		warn(track)
+	end
+
+	return success
 end
 
 function animationPrototype:play(isLooped: boolean)
