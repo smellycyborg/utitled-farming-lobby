@@ -18,6 +18,9 @@
       },
       "Components" : {
         "$path": "Components"
+      },
+      "Modules": {
+        "$path": "Modules"
       }
     },
 
@@ -42,6 +45,7 @@
       "Baseplate": {
         "$className": "Part",
         "$properties": {
+          "Transparency": 1,
           "Anchored": true,
           "Color": [
             0.38823,
